@@ -1,0 +1,7 @@
+server/target/
+client/node_modules/
+client/dist/
+.env
+.vscode/
+.idea/
+media_and_thunder_client/demo.mp4

@@ -1,0 +1,195 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "Gym API",
+    "collectionId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+    "dateExported": "2026-11-29T09:45:21.344Z",
+    "version": "1.4",
+    "folders": [],
+    "requests": [
+        {
+            "_id": "77b58a1c-b6b4-4c8c-8ae9-e4ac7a1ac87d",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/classes",
+            "url": "http://localhost:8080/api/classes",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2026-11-29T09:10:38.448Z",
+            "modified": "2026-11-29T09:10:38.448Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{\"title\":\"Pilates\",\"description\":\"Core\",\"trainerId\":1,\"startTime\":\"2026-11-25T18:00:00\",\"durationMinutes\":60,\"maxCapacity\":15}"
+                ],
+                "form": []
+            }
+        },
+        {
+            "_id": "cdfece07-18ca-4a4d-a157-c3b1f2f99966",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/classes",
+            "url": "http://localhost:8080/api/classes",
+            "method": "GET",
+            "sortNum": 40000,
+            "created": "2026-11-29T09:11:59.215Z",
+            "modified": "2026-11-29T09:11:59.215Z",
+            "headers": []
+        },
+        {
+            "_id": "1c906208-cb2f-4ef8-a204-20a71e7f1c0f",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/classes/999",
+            "url": "http://localhost:8080/api/classes/999",
+            "method": "GET",
+            "sortNum": 60000,
+            "created": "2026-11-29T09:12:33.138Z",
+            "modified": "2026-11-29T09:12:33.138Z",
+            "headers": []
+        },
+        {
+            "_id": "a85b6882-0c28-4e91-98bf-bb89ffce9257",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/registrations",
+            "url": "http://localhost:8080/api/registrations",
+            "method": "POST",
+            "sortNum": 70000,
+            "created": "2026-11-29T09:13:01.403Z",
+            "modified": "2026-11-29T09:13:01.403Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{\"memberId\":2,\"classId\":1}"
+                ],
+                "form": []
+            }
+        },
+        {
+            "_id": "94dd77d4-63a7-4703-837c-c16fac144380",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/classes/1/registrations",
+            "url": "http://localhost:8080/api/classes/1/registrations",
+            "method": "GET",
+            "sortNum": 80000,
+            "created": "2026-11-29T09:13:33.216Z",
+            "modified": "2026-11-29T09:13:33.216Z",
+            "headers": []
+        },
+        {
+            "_id": "34e43697-d0bc-4ee8-87cc-62e9e0693fd1",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/registrations/1/cancel",
+            "url": "http://localhost:8080/api/registrations/1/cancel",
+            "method": "PATCH",
+            "sortNum": 100000,
+            "created": "2026-11-29T09:13:57.682Z",
+            "modified": "2026-11-29T09:13:57.682Z",
+            "headers": []
+        },
+        {
+            "_id": "9e0f961c-3e0e-430c-a955-838f41377228",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "method": "GET",
+            "sortNum": 110000,
+            "created": "2026-11-29T09:14:17.161Z",
+            "modified": "2026-11-29T09:14:17.161Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "year",
+                    "value": "2026",
+                    "isPath": false
+                },
+                {
+                    "name": "month",
+                    "value": "11",
+                    "isPath": false
+                }
+            ]
+        },
+        {
+            "_id": "b9d85762-aefb-4336-99ad-52cc7fdd7556",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "method": "GET",
+            "sortNum": 120000,
+            "created": "2026-11-29T09:42:49.182Z",
+            "modified": "2026-11-29T09:42:49.182Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "year",
+                    "value": "2026",
+                    "isPath": false
+                },
+                {
+                    "name": "month",
+                    "value": "11",
+                    "isPath": false
+                }
+            ],
+            "auth": {
+                "type": "basic",
+                "basic": {
+                    "username": "dana@gym.com",
+                    "password": "password123"
+                }
+            }
+        },
+        {
+            "_id": "5a7e01cf-7fc2-467d-902e-e4796352371e",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/classes",
+            "url": "http://localhost:8080/api/classes",
+            "method": "POST",
+            "sortNum": 140000,
+            "created": "2026-11-29T09:43:59.673Z",
+            "modified": "2026-11-29T09:43:59.673Z",
+            "headers": [],
+            "auth": {
+                "type": "basic",
+                "basic": {
+                    "username": "dana@gym.com",
+                    "password": "password123"
+                }
+            }
+        },
+        {
+            "_id": "490c2406-bd58-4608-9990-999e671b4130",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "",
+            "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
+            "method": "GET",
+            "sortNum": 160000,
+            "created": "2026-11-29T09:45:05.303Z",
+            "modified": "2026-11-29T09:45:05.303Z",
+            "headers": [],
+            "params": [
+                {
+                    "name": "year",
+                    "value": "2026",
+                    "isPath": false
+                },
+                {
+                    "name": "month",
+                    "value": "11",
+                    "isPath": false
+                }
+            ]
+        }
+    ],
+    "ref": "oZBLvLzL25SV3Kworw5PjTcCV8J126i-jggdyJjTfJH3AUTD5ZjKTFJ67bh7Rwmwpd9vtjnO-ZGpQUMZ34n9-Q"
+}
