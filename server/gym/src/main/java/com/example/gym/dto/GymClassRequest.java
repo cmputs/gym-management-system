@@ -2,11 +2,15 @@ package com.example.gym.dto;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public record GymClassRequest(
-        String title,
+        @NotBlank String title,
         String description,
-        Long trainerId,
-        LocalDateTime startTime,
-        Integer durationMinutes,
-        Integer maxCapacity
+        @NotNull @Positive Long trainerId,
+        @NotNull LocalDateTime startTime,
+        @NotNull @Positive Integer durationMinutes,
+        @NotNull @Positive Integer maxCapacity
 ) {}

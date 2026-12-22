@@ -3,11 +3,13 @@ package com.example.gym.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.example.gym.dto.AuthResponse;
 import com.example.gym.dto.RegisterRequest;
@@ -27,12 +29,12 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new ConflictException("Email already registered: " + request.email());
         }
 
-        Role assignedRole = (request.role() != null) ? request.role() : Role.MEMBER;
+        Role assignedRole = Role.MEMBER;
 
         User user = User.builder()
                 .fullName(request.fullName())
@@ -57,7 +59,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(Authentication authentication) {
         User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ConflictException("User not found"));
+            .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
 
         return ResponseEntity.ok(new AuthResponse(
                 user.getId(),

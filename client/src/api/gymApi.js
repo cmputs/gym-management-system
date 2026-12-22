@@ -31,8 +31,8 @@ export const updateClass = (id, data) => api.put(`/classes/${id}`, data);
 export const deleteClass = (id) => api.delete(`/classes/${id}`);
 
 // Registrations & Roster (Req 1, 2, 3)
-export const registerForClass = (memberId, classId) =>
-  api.post('/registrations', { memberId, classId });
+export const registerForClass = (classId) =>
+  api.post('/registrations', { classId });
 export const cancelRegistration = (registrationId) =>
   api.patch(`/registrations/${registrationId}/cancel`);
 export const getMemberRegistrations = (memberId) =>

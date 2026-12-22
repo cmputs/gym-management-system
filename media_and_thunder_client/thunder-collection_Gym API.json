@@ -2,104 +2,161 @@
     "clientName": "Thunder Client",
     "collectionName": "Gym API",
     "collectionId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-    "dateExported": "2026-11-29T09:45:21.344Z",
+    "dateExported": "2026-12-22T08:50:21.002Z",
     "version": "1.4",
-    "folders": [],
+    "folders": [
+        {
+            "_id": "0557f5a3-9478-43fa-9620-b6420117cc8f",
+            "name": "Public",
+            "containerId": "",
+            "created": "2026-12-22T07:28:28.053Z",
+            "sortNum": 20000
+        },
+        {
+            "_id": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
+            "name": "Admin",
+            "containerId": "",
+            "created": "2026-12-22T07:28:33.622Z",
+            "sortNum": 30000,
+            "settings": {
+                "auth": {
+                    "type": "basic",
+                    "basic": {
+                        "username": "admin@gym.com",
+                        "password": "password123"
+                    }
+                }
+            }
+        },
+        {
+            "_id": "0785bd7f-1375-46c7-b009-fc09cf160a5a",
+            "name": "Trainer",
+            "containerId": "",
+            "created": "2026-12-22T07:28:42.142Z",
+            "sortNum": 40000,
+            "settings": {
+                "auth": {
+                    "type": "basic",
+                    "basic": {
+                        "username": "trainer@gym.com",
+                        "password": "password123"
+                    }
+                }
+            }
+        },
+        {
+            "_id": "a0c2663b-9696-4aae-9207-93261f9babad",
+            "name": "Member",
+            "containerId": "",
+            "created": "2026-12-22T07:28:47.535Z",
+            "sortNum": 50000,
+            "settings": {
+                "auth": {
+                    "type": "basic",
+                    "basic": {
+                        "username": "dana@gym.com",
+                        "password": "password123"
+                    }
+                }
+            }
+        }
+    ],
     "requests": [
         {
             "_id": "77b58a1c-b6b4-4c8c-8ae9-e4ac7a1ac87d",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
             "name": "http://localhost:8080/api/classes",
             "url": "http://localhost:8080/api/classes",
             "method": "POST",
-            "sortNum": 30000,
+            "sortNum": 10000,
             "created": "2026-11-29T09:10:38.448Z",
             "modified": "2026-11-29T09:10:38.448Z",
             "headers": [],
             "body": {
                 "type": "json",
                 "raw": [
-                    "{\"title\":\"Pilates\",\"description\":\"Core\",\"trainerId\":1,\"startTime\":\"2026-11-25T18:00:00\",\"durationMinutes\":60,\"maxCapacity\":15}"
+                    "{\"title\":\"Pilates\",\"description\":\"Core\",\"trainerId\":8,\"startTime\":\"2026-11-25T18:00:00\",\"durationMinutes\":60,\"maxCapacity\":15}"
                 ],
                 "form": []
-            }
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
+                }
+            ]
         },
         {
             "_id": "cdfece07-18ca-4a4d-a157-c3b1f2f99966",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "a0c2663b-9696-4aae-9207-93261f9babad",
             "name": "http://localhost:8080/api/classes",
             "url": "http://localhost:8080/api/classes",
             "method": "GET",
-            "sortNum": 40000,
+            "sortNum": 10000,
             "created": "2026-11-29T09:11:59.215Z",
             "modified": "2026-11-29T09:11:59.215Z",
-            "headers": []
-        },
-        {
-            "_id": "1c906208-cb2f-4ef8-a204-20a71e7f1c0f",
-            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
-            "name": "http://localhost:8080/api/classes/999",
-            "url": "http://localhost:8080/api/classes/999",
-            "method": "GET",
-            "sortNum": 60000,
-            "created": "2026-11-29T09:12:33.138Z",
-            "modified": "2026-11-29T09:12:33.138Z",
-            "headers": []
-        },
-        {
-            "_id": "a85b6882-0c28-4e91-98bf-bb89ffce9257",
-            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
-            "name": "http://localhost:8080/api/registrations",
-            "url": "http://localhost:8080/api/registrations",
-            "method": "POST",
-            "sortNum": 70000,
-            "created": "2026-11-29T09:13:01.403Z",
-            "modified": "2026-11-29T09:13:01.403Z",
             "headers": [],
-            "body": {
-                "type": "json",
-                "raw": [
-                    "{\"memberId\":2,\"classId\":1}"
-                ],
-                "form": []
-            }
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
         },
         {
             "_id": "94dd77d4-63a7-4703-837c-c16fac144380",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "0785bd7f-1375-46c7-b009-fc09cf160a5a",
             "name": "http://localhost:8080/api/classes/1/registrations",
-            "url": "http://localhost:8080/api/classes/1/registrations",
+            "url": "http://localhost:8080/api/classes/7/registrations",
             "method": "GET",
-            "sortNum": 80000,
+            "sortNum": 10000,
             "created": "2026-11-29T09:13:33.216Z",
             "modified": "2026-11-29T09:13:33.216Z",
-            "headers": []
+            "headers": [],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
         },
         {
-            "_id": "34e43697-d0bc-4ee8-87cc-62e9e0693fd1",
+            "_id": "1c906208-cb2f-4ef8-a204-20a71e7f1c0f",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
-            "name": "http://localhost:8080/api/registrations/1/cancel",
-            "url": "http://localhost:8080/api/registrations/1/cancel",
-            "method": "PATCH",
-            "sortNum": 100000,
-            "created": "2026-11-29T09:13:57.682Z",
-            "modified": "2026-11-29T09:13:57.682Z",
-            "headers": []
+            "containerId": "a0c2663b-9696-4aae-9207-93261f9babad",
+            "name": "http://localhost:8080/api/classes/999",
+            "url": "http://localhost:8080/api/classes/999",
+            "method": "GET",
+            "sortNum": 20000,
+            "created": "2026-11-29T09:12:33.138Z",
+            "modified": "2026-11-29T09:12:33.138Z",
+            "headers": [],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "404"
+                }
+            ]
         },
         {
             "_id": "9e0f961c-3e0e-430c-a955-838f41377228",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
             "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "method": "GET",
-            "sortNum": 110000,
+            "sortNum": 20000,
             "created": "2026-11-29T09:14:17.161Z",
             "modified": "2026-11-29T09:14:17.161Z",
             "headers": [],
@@ -114,16 +171,51 @@
                     "value": "11",
                     "isPath": false
                 }
+            ],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "a85b6882-0c28-4e91-98bf-bb89ffce9257",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "a0c2663b-9696-4aae-9207-93261f9babad",
+            "name": "http://localhost:8080/api/registrations",
+            "url": "http://localhost:8080/api/registrations",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2026-11-29T09:13:01.403Z",
+            "modified": "2026-11-29T09:13:01.403Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{\"memberId\":4,\"classId\":5}"
+                ],
+                "form": []
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "409"
+                }
             ]
         },
         {
             "_id": "b9d85762-aefb-4336-99ad-52cc7fdd7556",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
             "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "method": "GET",
-            "sortNum": 120000,
+            "sortNum": 30000,
             "created": "2026-11-29T09:42:49.182Z",
             "modified": "2026-11-29T09:42:49.182Z",
             "headers": [],
@@ -139,41 +231,77 @@
                     "isPath": false
                 }
             ],
-            "auth": {
-                "type": "basic",
-                "basic": {
-                    "username": "dana@gym.com",
-                    "password": "password123"
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
                 }
-            }
+            ]
+        },
+        {
+            "_id": "34e43697-d0bc-4ee8-87cc-62e9e0693fd1",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "a0c2663b-9696-4aae-9207-93261f9babad",
+            "name": "http://localhost:8080/api/registrations/1/cancel",
+            "url": "http://localhost:8080/api/registrations/7/cancel",
+            "method": "PATCH",
+            "sortNum": 40000,
+            "created": "2026-11-29T09:13:57.682Z",
+            "modified": "2026-11-29T09:13:57.682Z",
+            "headers": [],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "409"
+                }
+            ]
         },
         {
             "_id": "5a7e01cf-7fc2-467d-902e-e4796352371e",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
             "name": "http://localhost:8080/api/classes",
             "url": "http://localhost:8080/api/classes",
             "method": "POST",
-            "sortNum": 140000,
+            "sortNum": 40000,
             "created": "2026-11-29T09:43:59.673Z",
             "modified": "2026-11-29T09:43:59.673Z",
             "headers": [],
-            "auth": {
-                "type": "basic",
-                "basic": {
-                    "username": "dana@gym.com",
-                    "password": "password123"
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{\r",
+                    "  \"title\": \"Morning Mobility\",\r",
+                    "  \"description\": \"Full-body stretching\",\r",
+                    "  \"trainerId\": 8,\r",
+                    "  \"startTime\": \"2027-01-10T09:00:00\",\r",
+                    "  \"durationMinutes\": 60,\r",
+                    "  \"maxCapacity\": 15\r",
+                    "}"
+                ],
+                "form": []
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
                 }
-            }
+            ]
         },
         {
             "_id": "490c2406-bd58-4608-9990-999e671b4130",
             "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
-            "containerId": "",
+            "containerId": "2d9c91a9-d79c-47fa-9ae4-6e0435dd793d",
             "name": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "url": "http://localhost:8080/api/reports/revenue?year=2026&month=11",
             "method": "GET",
-            "sortNum": 160000,
+            "sortNum": 50000,
             "created": "2026-11-29T09:45:05.303Z",
             "modified": "2026-11-29T09:45:05.303Z",
             "headers": [],
@@ -188,8 +316,43 @@
                     "value": "11",
                     "isPath": false
                 }
+            ],
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "6f785f6f-3876-4f8a-b4bd-4f64e7f3fd8f",
+            "colId": "f91eb861-d1f5-429b-8e1d-a86df9073a3c",
+            "containerId": "a0c2663b-9696-4aae-9207-93261f9babad",
+            "name": "http://localhost:8080/api/registrations/1/cancel Copy",
+            "url": "http://localhost:8080/api/registrations/7/cancel",
+            "method": "PATCH",
+            "sortNum": 50000,
+            "created": "2026-12-22T08:27:39.221Z",
+            "modified": "2026-12-22T08:27:39.221Z",
+            "headers": [],
+            "auth": {
+                "type": "basic",
+                "basic": {
+                    "username": "admin2@gym.com",
+                    "password": "password123"
+                }
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "403"
+                }
             ]
         }
     ],
-    "ref": "oZBLvLzL25SV3Kworw5PjTcCV8J126i-jggdyJjTfJH3AUTD5ZjKTFJ67bh7Rwmwpd9vtjnO-ZGpQUMZ34n9-Q"
+    "ref": "oZBLvLzL25SV3Kworw5Pjaksc5-618hUmUoll8k-c7Dh3TgMw8bRLjlncXwktgVVTSdVked0G4pTIBMIjz1t5A"
 }

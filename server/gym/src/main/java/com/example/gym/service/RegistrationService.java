@@ -1,6 +1,5 @@
 package com.example.gym.service;
 
-import com.example.gym.dto.RegistrationRequest;
 import com.example.gym.dto.RegistrationResponse;
 import com.example.gym.entity.*;
 import com.example.gym.exception.BadRequestException;
@@ -8,7 +7,11 @@ import com.example.gym.exception.ConflictException;
 import com.example.gym.exception.ResourceNotFoundException;
 import com.example.gym.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,19 +25,18 @@ public class RegistrationService {
     private final UserRepository userRepository;
     private final MembershipRepository membershipRepository;
 
-    // Req 1: Member registers for a class
-    public RegistrationResponse register(RegistrationRequest request) {
-        User member = userRepository.findById(request.memberId())
-                .orElseThrow(() -> new ResourceNotFoundException("Member not found: " + request.memberId()));
-        GymClass gymClass = gymClassRepository.findById(request.classId())
-                .orElseThrow(() -> new ResourceNotFoundException("Class not found: " + request.classId()));
+    @Transactional
+    public RegistrationResponse register(String email, Long classId) {
+        User member = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + email));
+        GymClass gymClass = gymClassRepository.findById(classId)
+            .orElseThrow(() -> new ResourceNotFoundException("Class not found: " + classId));
 
         if (registrationRepository.existsByMemberIdAndGymClassIdAndStatusNot(
                 member.getId(), gymClass.getId(), RegistrationStatus.CANCELLED)) {
             throw new ConflictException("Member is already registered for this class.");
         }
 
-        // Check active membership
         Membership membership = membershipRepository
                 .findFirstByUserIdAndStatus(member.getId(), MembershipStatus.ACTIVE)
                 .orElseThrow(() -> new BadRequestException("Member does not have an active membership."));
@@ -43,7 +45,6 @@ public class RegistrationService {
             throw new BadRequestException("Membership has expired.");
         }
 
-        // Check capacity -> CONFIRMED or WAITLIST
         long confirmedCount = registrationRepository
                 .countByGymClassIdAndStatus(gymClass.getId(), RegistrationStatus.CONFIRMED);
 
@@ -51,7 +52,6 @@ public class RegistrationService {
                 ? RegistrationStatus.CONFIRMED
                 : RegistrationStatus.WAITLIST;
 
-        // Deduct punch-card entry if confirmed
         if (status == RegistrationStatus.CONFIRMED && membership.getType() == MembershipType.PUNCH_CARD) {
             if (membership.getRemainingEntries() == null || membership.getRemainingEntries() <= 0) {
                 throw new BadRequestException("No remaining entries on punch card.");
@@ -70,19 +70,22 @@ public class RegistrationService {
         return toResponse(registrationRepository.save(reg));
     }
 
-    // Req 2: Member cancels registration (refund punch card if >= 3 hours before start)
-    public RegistrationResponse cancelRegistration(Long registrationId) {
+    @Transactional
+    public RegistrationResponse cancelRegistration(Long registrationId, Authentication authentication) {
         Registration reg = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Registration not found: " + registrationId));
+
+        assertOwnerOrAdmin(reg.getMember(), authentication);
 
         if (reg.getStatus() == RegistrationStatus.CANCELLED) {
             throw new ConflictException("Registration is already cancelled.");
         }
 
+        RegistrationStatus previousStatus = reg.getStatus();
         LocalDateTime cutoff = reg.getGymClass().getStartTime().minusHours(3);
         boolean freeCancel = LocalDateTime.now().isBefore(cutoff);
 
-        if (freeCancel && reg.getStatus() == RegistrationStatus.CONFIRMED) {
+        if (freeCancel && previousStatus == RegistrationStatus.CONFIRMED) {
             membershipRepository.findFirstByUserIdAndStatus(reg.getMember().getId(), MembershipStatus.ACTIVE)
                     .ifPresent(m -> {
                         if (m.getType() == MembershipType.PUNCH_CARD && m.getRemainingEntries() != null) {
@@ -93,10 +96,46 @@ public class RegistrationService {
         }
 
         reg.setStatus(RegistrationStatus.CANCELLED);
-        return toResponse(registrationRepository.save(reg));
+        RegistrationResponse response = toResponse(registrationRepository.save(reg));
+
+        if (previousStatus == RegistrationStatus.CONFIRMED) {
+            promoteNextWaitlisted(reg.getGymClass());
+        }
+
+        return response;
     }
 
-    // Req 3: Trainer views live list of registered members for a class
+    private void promoteNextWaitlisted(GymClass gymClass) {
+        List<Registration> waitlisted = registrationRepository
+            .findByGymClassIdAndStatus(gymClass.getId(), RegistrationStatus.WAITLIST);
+        if (waitlisted.isEmpty()) {
+            return;
+        }
+
+        waitlisted.sort((a, b) -> a.getRegisteredAt().compareTo(b.getRegisteredAt()));
+
+        for (Registration candidate : waitlisted) {
+            Membership membership = membershipRepository
+                    .findFirstByUserIdAndStatus(candidate.getMember().getId(), MembershipStatus.ACTIVE)
+                    .orElse(null);
+            if (membership == null || membership.getEndDate().isBefore(LocalDate.now())) {
+                continue;
+            }
+
+            if (membership.getType() == MembershipType.PUNCH_CARD) {
+                if (membership.getRemainingEntries() == null || membership.getRemainingEntries() <= 0) {
+                    continue;
+                }
+                membership.setRemainingEntries(membership.getRemainingEntries() - 1);
+                membershipRepository.save(membership);
+            }
+
+            candidate.setStatus(RegistrationStatus.CONFIRMED);
+            registrationRepository.save(candidate);
+            break;
+        }
+    }
+
     public List<RegistrationResponse> getClassRoster(Long classId) {
         if (!gymClassRepository.existsById(classId)) {
             throw new ResourceNotFoundException("Class not found: " + classId);
@@ -105,9 +144,26 @@ public class RegistrationService {
                 .stream().map(this::toResponse).toList();
     }
 
-    public List<RegistrationResponse> getMemberRegistrations(Long memberId) {
+    public List<RegistrationResponse> getMemberRegistrations(Long memberId, Authentication authentication) {
+        User target = userRepository.findById(memberId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + memberId));
+
+        assertOwnerOrAdmin(target, authentication);
+
         return registrationRepository.findByMemberId(memberId)
                 .stream().map(this::toResponse).toList();
+    }
+
+    private void assertOwnerOrAdmin(User owner, Authentication authentication) {
+        if (authentication == null) {
+            throw new AccessDeniedException("Unauthenticated");
+        }
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isOwner = owner.getEmail().equalsIgnoreCase(authentication.getName());
+        if (!isAdmin && !isOwner) {
+            throw new AccessDeniedException("You do not have permission to access another member's registration.");
+        }
     }
 
     private RegistrationResponse toResponse(Registration r) {

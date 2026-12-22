@@ -8,7 +8,6 @@ export default function RegisterPage() {
     email: '',
     password: '',
     phone: '',
-    role: 'MEMBER',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -74,11 +73,6 @@ export default function RegisterPage() {
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
         />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-          <option value="MEMBER">Member</option>
-          <option value="TRAINER">Trainer</option>
-          <option value="ADMIN">Admin</option>
-        </select>
         <button type="submit" disabled={loading}>
           {loading ? 'Creating account...' : 'Register'}
         </button>

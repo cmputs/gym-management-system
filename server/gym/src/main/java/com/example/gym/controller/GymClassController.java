@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.example.gym.dto.GymClassRequest;
 import com.example.gym.dto.GymClassResponse;
@@ -41,12 +42,12 @@ public class GymClassController {
     }
 
     @PostMapping
-    public ResponseEntity<GymClassResponse> create(@RequestBody GymClassRequest request) {
+    public ResponseEntity<GymClassResponse> create(@Valid @RequestBody GymClassRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(gymClassService.createClass(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<GymClassResponse> update(@PathVariable Long id, @RequestBody GymClassRequest request) {
+    public ResponseEntity<GymClassResponse> update(@PathVariable Long id, @Valid @RequestBody GymClassRequest request) {
         return ResponseEntity.ok(gymClassService.updateClass(id, request));
     }
 

@@ -31,7 +31,7 @@ export default function ClassesPage() {
     setMessage('');
     setError('');
     try {
-      const res = await registerForClass(user.id, classId);
+      const res = await registerForClass(classId);
       setMessage(`Booked! Status: ${res.data.status}`);
       loadClasses(search);
     } catch (err) {

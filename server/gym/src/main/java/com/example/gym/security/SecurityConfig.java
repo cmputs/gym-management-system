@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/classes/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/classes/**").hasRole("ADMIN")
                         .requestMatchers("/api/reports/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // Trainer (and Admin) class roster
                         .requestMatchers(HttpMethod.GET, "/api/classes/*/registrations").hasAnyRole("TRAINER", "ADMIN")
