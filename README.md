@@ -1,65 +1,143 @@
-# Gym Management System (Group 5)
+# Gym Management System — Group 5
 
-Full-stack studio gym management web application built with **Spring Boot**, **MySQL**, and **React (Vite)**.
+A full-stack gym management application for classes, registrations, memberships, and revenue reports.
 
-## Demo Video & Project Files
-- Demo Video: [Watch Demo Video](https://youtu.be/9U-aAgJOD4I)
-- Supporting artifacts in `media_and_thunder_client/`:
-  - ERD diagram and MySQL tables screenshot
-  - Thunder Client API collection (`thunder-collection_Gym API.json`)
-  - Full collection run results screenshot (`thunder_run_results.png`)
-  - Permissions Table
+## Technology
 
----
+- Backend: Java 21, Spring Boot, Spring Security, Spring Data JPA
+- Database: MySQL
+- Frontend: React and Vite
 
-## How to Run Locally
+## Demo and project files
 
-### 1. Database Setup (MySQL)
-1. Create a database named `gym_db` in MySQL Workbench:
-   CREATE DATABASE gym_db;
+- Demo video: [Watch the demo](https://youtu.be/9U-aAgJOD4I)
+- Supporting files: `media_and_thunder_client/`
+  - ERD and MySQL table screenshots
+  - Thunder Client collection: `thunder-collection_Gym API.json`
+  - Thunder Client run-results screenshot: `thunder_run_results.png`
+  - Permissions table
 
-   
+## Run locally
 
-3. Run the server using a MySQL account that has permission to access `gym_db`. From PowerShell, in `server\gym`, set your own credentials and start the app:
+### Requirements
+
+Install Java 21, Node.js/npm, and MySQL.
+
+### 1. Create the database
+
+In MySQL Workbench, create the database:
+
+CREATE DATABASE gym_db;
+
+
+The application creates or updates its tables when it starts. The default database URL is `jdbc:mysql://localhost:3306/gym_db`.
+
+### 2. Start the backend
+
+From the repository root, open PowerShell:
+
+cd server\gym
 $env:DB_USERNAME = "your_mysql_username"
 $env:DB_PASSWORD = "your_mysql_password"
 .\mvnw.cmd spring-boot:run
 
 
+If your MySQL server uses a different URL, set `DB_URL` in the same PowerShell session before starting the server:
 
-The database URL defaults to `jdbc:mysql://localhost:3306/gym_db`. If your MySQL server uses a different address, set `DB_URL` in the same PowerShell session before starting the app.
-These environment variables are local to your terminal session. Do not put database credentials in project files or share your MySQL password. Each person running the app should use their own MySQL account; your local MySQL account will not work on someone else's computer unless they have access to your MySQL server.
+$env:DB_URL = "jdbc:mysql://your-host:3306/gym_db"
 
-### 2. Frontend Setup (React + Vite)
 
-From the `client` directory:
+The backend runs at `http://localhost:8080`.
+
+Use your own local MySQL credentials. Do not commit credentials to the repository or share them. Public signup creates `MEMBER` accounts only; it does not create administrator or trainer accounts. Provision those roles only in a controlled development or deployment setup.
+
+### 3. Start the frontend
+
+In a second PowerShell window, from the repository root:
+
+cd client
 npm install
 npm run dev
 
 
+Open the Vite URL printed in the terminal, normally `http://localhost:5173`. The backend currently allows browser requests from that origin. If Vite selects a different port, update the allowed origin in `SecurityConfig` to match.
 
----
+The frontend keeps authentication state in memory, so refreshing the page signs the user out.
 
-## ERD Relationship Overview
+## Features and business rules
 
-* **Users & Roles (`user`):** A single `user` table stores all accounts differentiated by their `role` (`ADMIN`, `TRAINER`, or `MEMBER`).
-* **Trainer to Gym Class (`user` 1 — N `gym_class`):** One `TRAINER` can instruct many `gym_class` sessions, while each `gym_class` is assigned to a trainer via `trainer_id`.
-* **Member to Membership (`user` 1 — N `membership`):** A `MEMBER` can hold membership records over time (tracking status, remaining entries, and expiration), and class registration requires an active, non-expired membership.
-* **Registration as a Join Entity (`user` M — N `gym_class` via `registration`):** Because a member can enroll in multiple classes and a class can have multiple members, `registration` links `member_id` and `class_id` while storing enrollment-specific state such as `status` (`CONFIRMED`, `WAITLISTED`, `CANCELLED`) and `registered_at`.
+- Public users can view the class schedule and register for an account.
+- New accounts are always assigned the `MEMBER` role; the client cannot choose a role.
+- Administrators can create, update, and delete classes and view revenue reports.
+- Trainers and administrators can view class rosters.
+- Members can register for classes and view or cancel their own registrations. Administrators can manage any member registration.
+- Registration requires an active membership that has not expired. Duplicate registrations are rejected.
+- When a class is full, a new registration is waitlisted. A confirmed registration consumes a punch-card entry when applicable.
+- Registration and cancellation operations are transactional. When a confirmed registration is cancelled, the next eligible waitlisted member is promoted.
+- A punch-card entry is refunded only when a confirmed registration is cancelled more than three hours before the class.
+- Administrators can create a membership and its associated approved payment record. This records a payment in the application; it does not process a real payment through a payment provider.
 
----
+## Data model overview
 
-## Requirements Traceability Matrix
+- **User and role:** The `user` table stores accounts with the `ADMIN`, `TRAINER`, or `MEMBER` role.
+- **Trainer and class:** One trainer can teach multiple classes; each class has an assigned trainer.
+- **Member and membership:** A member can have membership records over time. A membership stores its type, dates, status, and any remaining punch-card entries.
+- **Membership and payment:** Payment records are associated with memberships.
+- **Member and class registration:** `registration` is the join entity between a member and a class. It stores registration status and time. Status values include `CONFIRMED`, `WAITLIST`, and `CANCELLED`.
 
-| Req ID | Requirement Description | Implementing Component(s) | Verification / Test Case | Status |
-| --- | --- | --- | --- | --- |
-| **REQ-01** | Public registration always assigns `MEMBER` and ignores client-supplied role | `AuthController`, `AuthService` (`.role(Role.MEMBER)`) | Thunder Client `POST /api/auth/register` with `"role": "ADMIN"` + MySQL check (`admin2@gym.com` saved as `MEMBER`) | Pass |
-| **REQ-02** | RBAC enforcement for `ADMIN`, `TRAINER`, and `MEMBER` | `SecurityConfig`, role-based route/method security | Thunder Client folder runs (`Admin`, `Trainer`, `Member`) verifying allowed status codes and `403` on forbidden routes | Pass |
-| **REQ-03** | Admin can create, update, and delete gym classes | `GymClassController`, `GymClassService`, `GymClassRepository` | `POST /api/classes` (`201`), `GET /api/classes/999` (`404`), deleting a class with registrations (`409 Conflict`) | Pass |
-| **REQ-04** | Input validation on class creation/updates | `GymClassRequest` (`@NotBlank`, `@NotNull`, `@Positive`), `@Valid` in `GymClassController` | `POST /api/classes` with missing/invalid body (`400 Bad Request`) | Pass |
-| **REQ-05** | Member registration with active membership, atomic entry deduction, duplicate prevention, and waitlist | `RegistrationController`, `RegistrationService` (`@Transactional`) | `POST /api/registrations` (`201`), duplicate registration (`409`), inactive membership check | Pass |
-| **REQ-06** | Ownership check on cancellation (Member own only, Admin any, refund window) | `RegistrationController`, `RegistrationService` (`Authentication.getName()`) | `PATCH /api/registrations/{id}/cancel`: own `CONFIRMED` (`200`), already cancelled (`409`), another member's `CONFIRMED` (`403`) | Pass *(verify `403` on `CONFIRMED` row)* |
-| **REQ-07** | Trainer/Admin class registration roster | `RegistrationController` (`GET /api/classes/{id}/registrations`) | `GET /api/classes/{validId}/registrations` (`200`), nonexistent ID (`404`) | Pass |
-| **REQ-08** | Admin membership creation/management & revenue reports | `AdminMembershipController`, `MembershipService`, `ReportController` | Thunder Client `Admin` requests (`200`/`201`) | Pass |
-| **REQ-09** | Standardized error responses without leaking internal stack/DB details | `GlobalExceptionHandler` (`404`, `409`, generic `500`) | Negative Thunder Client runs (`400`, `404`, `409`) | Pass |
-| **REQ-10** | Role-based frontend routing, dynamic nav, and in-memory auth | React + Vite (`client/src/api/gymApi.js`, `ClassesPage.jsx`, `RegisterPage.jsx`) | Browser verification across roles; registration form omits role selector | Pass |
+## API access
+
+The API uses HTTP Basic authentication for protected routes.
+
+| Endpoint | Access |
+|---|---|
+| `POST /api/auth/register` | Public |
+| `POST /api/auth/login` | Authenticated |
+| `GET /api/classes` and `GET /api/classes/{id}` | Public |
+| `POST`, `PUT`, `DELETE /api/classes/**` | Admin |
+| `GET /api/classes/{id}/registrations` | Trainer or admin |
+| `/api/registrations/**` | Member or admin; members are additionally restricted to their own registrations |
+| `/api/admin/**` | Admin |
+| `/api/reports/**` | Admin |
+
+Unauthenticated requests to protected endpoints should receive `401`; authenticated users without permission should receive `403`.
+
+## Responses and validation
+
+Request DTOs use validation annotations, and invalid request payloads return `400`. Other important responses include:
+
+- `201` — resource created
+- `204` — class deleted
+- `404` — resource not found
+- `409` — conflict, such as a duplicate registration or a class that cannot be deleted because it has registrations
+- `401` — authentication required or failed
+- `403` — authenticated user lacks permission
+- `500` — unexpected server error; the response is generic and details are logged by the server
+
+## Testing
+
+Run the backend tests from `server\gym`:
+
+.\mvnw.cmd test
+
+Run the frontend lint and production build from `client`:
+
+npm run lint
+npm run build
+
+The Thunder Client collection is in `media_and_thunder_client/thunder-collection_Gym API.json`. Its Basic Auth values and resource IDs must match the local test database. The checked-in collection is a partial set of requests; it does not yet demonstrate every endpoint, invalid-input case, and permission-matrix outcome. Run it against a development database, then update the collection and screenshot with the actual results. Some requests create or modify data.
+
+## Requirements traceability
+
+| Requirement | Implementation | Verification status |
+|---|---|---|
+| Public registration always assigns `MEMBER` | `AuthController` | Implemented; add/run a request that submits `"role": "ADMIN"` and verifies the returned role is `MEMBER` |
+| Role-based API access | `SecurityConfig`, `RegistrationService` | Implemented; the collection does not yet cover the full permission matrix |
+| Admin class create, update, and delete | `GymClassController`, `GymClassService` | Implemented; add/run success and failure cases for each operation |
+| Class request validation | `GymClassRequest`, `GymClassController` | Implemented; add/run invalid-payload cases expecting `400` |
+| Registration rules and waitlist | `RegistrationController`, `RegistrationService` | Implemented; add/run success, duplicate, membership, and waitlist scenarios |
+| Registration ownership and cancellation rules | `RegistrationController`, `RegistrationService` | Implemented; verify member-own, other-member, admin, and refund-window cases |
+| Trainer/admin class rosters | `GymClassController`, `RegistrationService` | Implemented; verify allowed roles and not-found behavior |
+| Membership/payment creation and revenue reports | `AdminMembershipController`, `MembershipService`, `ReportController` | Implemented; add/run membership success, invalid-input, and forbidden-role cases |
+| Consistent error responses | `GlobalExceptionHandler` | Implemented; add/run representative `400`, `401`, `403`, `404`, `409`, and generic `500` cases |
+| Role-aware frontend and in-memory authentication | React pages, `AuthContext`, `Navbar`, `ProtectedRoute` | Implemented; browser verification should be recorded separately |
